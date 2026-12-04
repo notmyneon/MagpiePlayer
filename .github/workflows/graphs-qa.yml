@@ -1,0 +1,27 @@
+name: Test graphs
+on:
+  workflow_dispatch:
+  push:
+    paths: ['graphs.js', 'graphs.css', 'app.js', 'index.html', 'scripts/test_graphs.cjs', '.github/workflows/graphs-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test graph controls and downloads
+        run: |
+          python3 -m http.server 8765 > /tmp/magpie-http.log 2>&1 &
+          node scripts/test_graphs.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: graph-previews
+          path: graphs-*.png
