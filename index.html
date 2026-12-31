@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#050708">
   <title>Magpie Score</title>
   <link rel="stylesheet" href="styles.css?v=24">
-<link rel="stylesheet" href="graphs.css?v=player-multiple-seasons-1"></head>
+<link rel="stylesheet" href="graphs.css?v=player-multiple-seasons-1"><link rel="stylesheet" href="seasons.css?v=combined-seasons-1"></head>
 <body>
   <div class="app-shell">
     <header class="topbar">
@@ -93,7 +93,7 @@
           <div class="vs-badge">VS</div>
           <div class="panel compare-picker"><h3>Player Two</h3><label>Player<select id="comparePlayerB"></select></label><label>Season<select id="compareSeasonB"></select></label></div>
         </div>
-        <div class="compare-stat-controls"><label>Comparison card stats<select id="compareStatsMode"><option value="total">Season totals</option><option value="per60">Per 60 minutes</option></select></label><span>Per 60 converts counting stats using each player’s total ice time. Magpie Score, games played and Avg TOI stay as season values.</span></div>
+        <div class="compare-stat-controls"><label>Comparison card stats<select id="compareStatsMode"><option value="total">Selected season totals</option><option value="per60">Per 60 minutes</option></select></label><span>Per 60 converts counting stats using each player’s total ice time. Magpie Score, games played and Avg TOI are recalculated for the selected seasons.</span></div>
         <div class="compare-timeline-controls panel"><label class="check-control"><input id="showCompareTimeline" type="checkbox" checked><span>Show career timeline</span></label><label>Timeline stat<select id="compareTimelineMetric"><option value="score">Magpie Score</option><option value="hits">Hits</option><option value="blocked">Blocked Shots</option><option value="takeaways">Takeaways</option></select></label></div>
         <div class="download-actions"><button type="button" class="button ghost" data-export-card="comparisonCard">Download comparison PNG</button><button type="button" class="button ghost" id="exportCompareTimeline" data-export-card="compareTimelineCard">Download timeline PNG</button></div>
         <article class="comparison-card card-surface" id="comparisonCard">
@@ -110,7 +110,7 @@
           <label>Search player<input id="similaritySearch" type="search" placeholder="Player name…" autocomplete="off"></label>
           <label>Player<select id="similarityPlayer"></select></label>
           <label id="similaritySeasonLabel">Season<select id="similaritySeason"></select></label>
-          <label id="similarityPoolLabel">Match pool<select id="similarityPool"><option value="all">All available seasons</option><option value="season">Selected season only</option></select></label>
+          <label id="similarityPoolLabel">Match pool<select id="similarityPool"><option value="all">All available seasons</option><option value="season">Selected seasons only</option></select></label>
           <label>Position<select id="similarityPosition"><option value="same">Same position</option><option value="both">Forwards & Defence</option><option value="F">Forwards</option><option value="D">Defence</option></select></label>
           <label>Minimum candidate GP<input id="similarityMinGP" type="number" min="1" max="3000" step="1" value="10"></label>
           <label class="similarity-focus-label">Magpie focus <output id="similarityFocusValue" for="similarityFocus">60%</output><input id="similarityFocus" type="range" min="50" max="100" step="5" value="60"></label>
@@ -207,10 +207,12 @@
   <div class="download-status" id="downloadStatus" role="status" aria-live="polite"></div>
   <template id="emptyChartTemplate"><text x="500" y="215" text-anchor="middle" class="chart-empty">Select a player to see the timeline</text></template>
   <script src="assets/vendor/html-to-image-1.11.13.js"></script>
-  <script src="similarity.js?v=3"></script>
-  <script src="app.js?v=20261203-graphs"></script>
+  <script src="similarity.js?v=combined-seasons-1"></script>
+  <script src="seasons.js?v=combined-seasons-1"></script>
+  <script src="app.js?v=combined-seasons-1"></script>
 <script src="graphs.js?v=player-multiple-seasons-1"></script></body>
 </html>
+
 
 
 

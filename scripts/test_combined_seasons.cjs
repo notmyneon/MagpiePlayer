@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const ctx=vm.createContext({console,document:{getElementById:id=>({value:({'teamSelect':'COL','rosterTeam':'','rosterMinGP':'1','rosterStatMode':'actual'})[id]||''})}});
+for(const file of ['seasons.js','similarity.js','app.js'])vm.runInContext(fs.readFileSync(file,'utf8').replace(/\ninit\(\);\s*$/,''),ctx);
+vm.runInContext(`
+const fixture=(year,gp,toi,hits,team='COL',position='D')=>({season:year,player:'Test Player',team,position,gp,avgtoi:toi,hits,takeaways:5,blocked:10,minors:2,shots_against:60,goals_against:5,shots_for:80,goals_for:8,x_goals_for:7,x_goals_against:4,x_shots_for:70,x_shots_against:50});
+state.rows=aggregateCore([fixture('2025',10,10,20),fixture('2026',20,25,90),fixture('2024',80,15,999)]);buildIndexes();
+for(const id of multiSeasonControls)seasonSelections.set(id,new Set(['2025','2026']));
+const combined=selectionRows('playerSeason')[0];
+globalThis.actual={gp:combined.gp,hits:combined.hits,toi:combined.avgtoi,minutes:combined.totalTOI,score:combined.score,rank:rankOf(combined,'hits')};
+const teamRow=teamSelectionRows()[0];globalThis.teamKeyDistinct=teamRow.key!==combined.key;globalThis.stillSame=resolvePlayerKey(combined.key).hits===110;
+state.roleConfig=defaultRoleConfig();state.roleConfig.d3={min:0,max:100,toi:15};
+const candidate=rosterCandidates(roles.find(r=>r.key==='d3'))[0];globalThis.roster={gp:candidate.gp,hits:projectedPlayer({row:candidate,role:roles.find(r=>r.key==='d3')}).hits};
+buildSimilarityProfiles([{player:'Test Player',season:'2025',position:'D',player_id:'1',gp:10,goals:2,assists:3,pim:4},{player:'Test Player',season:'2026',position:'D',player_id:'1',gp:20,goals:5,assists:7,pim:9}]);
+const profile=selectedSimilarityProfiles()[0];globalThis.sim={gp:profile.gp,minutes:profile.minutes,goals:profile.individualGoals,assists:profile.assists,pim:profile.pim,score:profile.score};
+globalThis.ranked=rankedPlayers(['2025','2026'],'hits-top',1).map(r=>r.hits);
+`,ctx);
+assert.equal(ctx.actual.gp,30);assert.equal(ctx.actual.hits,110);assert.equal(ctx.actual.minutes,600);assert.equal(ctx.actual.toi,20);
+const expectedScore=(110+20+10)/(120/20+10+4)*10;assert(Math.abs(ctx.actual.score-expectedScore)<1e-10);assert.equal(ctx.actual.rank.rank,1);
+assert(ctx.teamKeyDistinct&&ctx.stillSame);assert.equal(ctx.roster.gp,30);assert(Math.abs(ctx.roster.hits-110/30*15/20)<1e-10);
+assert.equal(ctx.sim.gp,30);assert.equal(ctx.sim.minutes,600);assert.equal(ctx.sim.goals,7);assert.equal(ctx.sim.assists,10);assert.equal(ctx.sim.pim,13);assert(Math.abs(ctx.sim.score-expectedScore)<1e-10);assert.equal(ctx.ranked[0],110);
+console.log('PASS: selected years only, summed totals, GP-weighted TOI, recalculated Magpie, percentile pool, scoped keys, roster projection, individual scoring and rankings.');

@@ -1,0 +1,28 @@
+name: Test combined player seasons
+on:
+  workflow_dispatch:
+  push:
+    paths: ['seasons.js', 'seasons.css', 'app.js', 'similarity.js', 'index.html', 'scripts/test_combined_seasons*.cjs', '.github/workflows/combined-seasons-qa.yml']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test_combined_seasons.cjs
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Verify all tabs with combined seasons
+        run: |
+          python3 -m http.server 8765 > /tmp/magpie-http.log 2>&1 &
+          node scripts/test_combined_seasons_browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: combined-season-previews
+          path: combined-*.png
