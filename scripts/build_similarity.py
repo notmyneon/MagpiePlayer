@@ -1,5 +1,5 @@
 """Join frozen player seasons to official individual scoring/discipline totals."""
-import csv,json,pathlib,unicodedata,re,urllib.request,urllib.parse,concurrent.futures,time,io
+import csv,json,pathlib,unicodedata,re,urllib.request,urllib.parse,concurrent.futures,time,io,sys
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 def key(s):return re.sub('[^a-z0-9]','',unicodedata.normalize('NFKD',s).encode('ascii','ignore').decode().lower())
 core={}
@@ -27,6 +27,18 @@ def fetch(season):
   start+=len(page)
  return season,records
 out=[];coverage={};failed=[]
+# Routine current-season updates reuse historical rows already checked against NHL data.
+# Keep the default command available for an explicit full historical rebuild.
+if '--current-only' in sys.argv:
+ seen=set()
+ for r in csv.DictReader((ROOT/'data/similarity/supplement.csv').open()):
+  k=(r['season'],key(r['player']),r['position'])
+  if r['season']=='2026' or k not in core or int(r['gp'])!=core[k]['gp']:continue
+  if k in seen:raise SystemExit('Duplicate cached historical profile: '+str(k))
+  seen.add(k);out.append(r)
+ for y in seasons:
+  coverage[y]={'matched':sum(r['season']==y for r in out),'total':sum(s==y for s,n,pos in core)}
+ seasons=[]
 with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
  futures={pool.submit(fetch,y):y for y in seasons}
  for future in concurrent.futures.as_completed(futures):

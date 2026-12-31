@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python scripts/build_similarity.py
+      - run: python scripts/build_similarity.py --current-only
       - name: Save checked supplementary data
         run: |
           git config user.name 'Magpie stats bot'
