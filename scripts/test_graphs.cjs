@@ -5,6 +5,21 @@ const {chromium}=require('playwright'),fs=require('fs');
  await page.waitForFunction(()=>document.querySelectorAll('#graphSvg [data-graph-point]').length>10,{timeout:90000});
  const player=await page.locator('#graphPosition').count()>0;
  const initial=await page.locator('#graphSvg [data-graph-point]').count();
+ if(player){
+  await page.locator('.graph-season-picker summary').click();
+  const years=await page.locator('[data-graph-year]').evaluateAll(els=>els.map(e=>e.value));
+  await page.locator('[data-graph-year]').nth(1).check();
+  const selected=await page.evaluate(()=>{const rs=MagpieGraphs.sourceRows();return {years:[...new Set(rs.map(r=>r.season))],count:rs.length,unique:new Set(rs.map(r=>r.id)).size};});
+  if(selected.years.length!==2||selected.count<=initial||selected.count!==selected.unique)throw Error('Multi-season player data missing or merged');
+  if(!(await page.locator('#graphContext').textContent()).includes('player-seasons'))throw Error('Multi-season context missing');
+  await page.selectOption('#graphHighlight',{index:1});
+  if(!(await page.locator('#graphDetail').textContent()).includes('–'))throw Error('Highlight must identify the season');
+  await page.click('#graphNoSeasons');
+  if(await page.locator('#graphSvg [data-graph-point]').count()!==0)throw Error('Clearing years left stale data');
+  await page.locator('[data-graph-year]').first().check();
+  await page.locator('.graph-season-picker summary').click();
+ }
+
  if(!await page.locator('#graphsPanel').isVisible())throw Error('Graphs deep link not active');
  await page.selectOption('#graphX','hits');await page.selectOption('#graphY',player?'blocked':'pct');
  const check=await page.evaluate(()=>{const r=MagpieGraphs.sourceRows()[0];return {actual:MagpieGraphs.value(r,'hits'),expected:r.hits*60/r.minutes};});
